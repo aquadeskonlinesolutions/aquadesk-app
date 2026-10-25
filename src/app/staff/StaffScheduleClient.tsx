@@ -269,7 +269,13 @@ export function StaffScheduleClient() {
             const isRental = trip.boat_mode === "rental";
             const isJoinRide = trip.is_joiner && !isRental;
             const boatIcon = isJoinRide ? "🔗" : "🚤";
-            const boatName = isRental ? trip.joiner_boat_name || "Boat TBD" : (trip.boat?.name ?? "Boat TBD");
+            // A join ride never has one of our own boats (boat_id is always null),
+            // so its title is the name of the boat/shop being joined.
+            const boatName = isJoinRide
+              ? trip.joiner_boat_name || "Join ride (boat name not given)"
+              : isRental
+                ? trip.joiner_boat_name || "Boat not assigned"
+                : (trip.boat?.name ?? "Boat not assigned");
             return (
               <div key={trip.schedule_id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
                 {/* Header */}
@@ -280,7 +286,7 @@ export function StaffScheduleClient() {
                     </span>
                     {isJoinRide && (
                       <span className="text-xs font-bold bg-orange-light text-orange rounded-full px-2.5 py-0.5">
-                        Join Ride
+                        Join ride
                       </span>
                     )}
                     {isRental && (
@@ -289,9 +295,7 @@ export function StaffScheduleClient() {
                       </span>
                     )}
                   </div>
-                  {isJoinRide && trip.joiner_boat_name ? (
-                    <div className="text-xs text-gray-600">🏪 Joining: {trip.joiner_boat_name}</div>
-                  ) : (
+                  {isJoinRide && trip.joiner_boat_name ? null : (
                     <>
                       {trip.boat?.captain && (
                         <div className="text-xs text-gray-600">👨‍✈️ Captain: {trip.boat.captain}</div>

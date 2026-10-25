@@ -38,6 +38,12 @@ function isWeightsItem(itemKey: string): boolean {
   return itemKey.includes("weight");
 }
 
+// A nitrox request only makes sense for a nitrox-certified diver. Same
+// "name contains nitrox" rule as submit_diver_registration (migration 063).
+function isNitroxItem(itemKey: string): boolean {
+  return itemKey.toLowerCase().includes("nitrox");
+}
+
 function sizeCategoryFor(itemKey: string): string | null {
   if (itemKey.includes("bcd")) return "bcd";
   if (itemKey.includes("wetsuit")) return "wetsuit";
@@ -235,6 +241,22 @@ export function RegistrationWizard({
     setForm((f) => ({ ...f, equipmentSizes: { ...f.equipmentSizes, [key]: size } }));
   }
 
+  // Un-ticking "Nitrox certified" also clears any nitrox gear already picked.
+  function setNitroxCertified(checked: boolean) {
+    setForm((f) => {
+      if (checked) return { ...f, nitroxCertified: true };
+      const equipmentSelections = { ...f.equipmentSelections };
+      const equipmentSizes = { ...f.equipmentSizes };
+      for (const key of Object.keys(equipmentSelections)) {
+        if (isNitroxItem(key)) delete equipmentSelections[key];
+      }
+      for (const key of Object.keys(equipmentSizes)) {
+        if (isNitroxItem(key)) delete equipmentSizes[key];
+      }
+      return { ...f, nitroxCertified: false, equipmentSelections, equipmentSizes };
+    });
+  }
+
   const age = calcAge(form.birthday);
   const isMinor = age !== null && age < 18;
 
@@ -384,7 +406,7 @@ export function RegistrationWizard({
     const resolvedPrivacyNotice = (config?.privacy_notice ?? "").split("[Dive Center Name]").join(dcName);
 
     const selectedItems = Object.entries(form.equipmentSelections)
-      .filter(([, v]) => v)
+      .filter(([k, v]) => v && (form.nitroxCertified || !isNitroxItem(k)))
       .map(([k]) => ({
         name: k,
         size: isWeightsItem(k) ? null : form.equipmentSizes[k] || null,
@@ -939,7 +961,7 @@ export function RegistrationWizard({
                     <input
                       type="checkbox"
                       checked={form.nitroxCertified}
-                      onChange={(e) => setField("nitroxCertified", e.target.checked)}
+                      onChange={(e) => setNitroxCertified(e.target.checked)}
                     />
                     Nitrox certified
                   </label>
@@ -1105,7 +1127,12 @@ export function RegistrationWizard({
                     {(config.equipment_rental_rates ?? [])
                       .filter((r) => {
                         const n = r.item_name.toLowerCase();
-                        return n !== "computer" && n !== "dive computer" && n !== "full set";
+                        return (
+                          n !== "computer" &&
+                          n !== "dive computer" &&
+                          n !== "full set" &&
+                          (form.nitroxCertified || !isNitroxItem(n))
+                        );
                       })
                       .map((r) => {
                         const key = r.item_name.toLowerCase();
