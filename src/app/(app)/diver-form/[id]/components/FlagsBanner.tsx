@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { acknowledgeMedical } from "../actions";
 import type { DiverDetail } from "../data";
+import { dietaryText } from "@/lib/dietary";
 
 function fmtDateTime(ts: string | null): string {
   if (!ts) return "—";
@@ -40,6 +41,8 @@ export function FlagsBanner({ diver, onUpdated }: { diver: DiverDetail; onUpdate
   const showMinorBanner = diver.isMinor;
   const showMedicalBanner = diver.medicalFlag && !diver.medicalAcknowledgedAt;
   const showStaleDiveBanner = isDiveStale(diver.lastDiveDate);
+  // Computed from the field every render, so an edit/clear updates it at once.
+  const dietary = dietaryText(diver.foodAllergies);
   const yesAnswers = diver.medicalAnswersSnapshot.filter((a) => a.answer === true || a.answer === "yes");
 
   function acknowledge() {
@@ -54,13 +57,20 @@ export function FlagsBanner({ diver, onUpdated }: { diver: DiverDetail; onUpdate
     });
   }
 
-  if (!showMinorBanner && !showMedicalBanner && !diver.medicalAcknowledgedAt && !showStaleDiveBanner) return null;
+  if (!showMinorBanner && !showMedicalBanner && !diver.medicalAcknowledgedAt && !showStaleDiveBanner && !dietary) {
+    return null;
+  }
 
   return (
     <div className="grid gap-2">
       {showMinorBanner && (
         <div className="bg-orange-light text-orange text-sm font-medium rounded-xl px-4 py-3">
           👶 This diver is a minor (under 18). Additional documents may be required.
+        </div>
+      )}
+      {dietary && (
+        <div className="bg-teal-light text-teal-mid text-sm font-medium rounded-xl px-4 py-3 break-words">
+          🍽 Dietary Restriction / Food Allergy: {dietary}
         </div>
       )}
       {showStaleDiveBanner && (

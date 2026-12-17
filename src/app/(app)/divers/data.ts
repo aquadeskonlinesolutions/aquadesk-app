@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getPaidAmount } from "@/lib/payments";
 import { loadAddonTotals } from "@/lib/addons";
 import { isDiverActive, isGroupActive } from "./visibility";
+import { dietaryText } from "@/lib/dietary";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -36,6 +37,9 @@ export type DiverCard = {
   isMinor: boolean;
   medicalFlag: boolean;
   medicalAcknowledged: boolean;
+  // Dietary flag: the diver's food_allergies text when it has real content
+  // (see lib/dietary.ts), else null. Computed, not stored.
+  dietary: string | null;
   lastDiveDate: string | null;
   staleDive: boolean;
   arrivalDate: string | null;
@@ -64,7 +68,7 @@ async function buildDiverCards(supabase: Supabase, diveCenterId: string, diverId
   const [{ data: divers }, { data: registrations }, { data: visits }] = await Promise.all([
     supabase
       .from("divers")
-      .select("id, first_name, last_name, certification_level, group_id, is_minor, medical_acknowledged, last_dive_date")
+      .select("id, first_name, last_name, certification_level, group_id, is_minor, medical_acknowledged, last_dive_date, food_allergies")
       .in("id", diverIds),
     supabase
       .from("diver_registrations")
@@ -225,6 +229,7 @@ async function buildDiverCards(supabase: Supabase, diveCenterId: string, diverId
       isMinor: !!d.is_minor,
       medicalFlag: !!reg?.medical_flag,
       medicalAcknowledged: !!d.medical_acknowledged,
+      dietary: dietaryText(d.food_allergies),
       lastDiveDate: d.last_dive_date,
       staleDive: isDiveStale(d.last_dive_date),
       arrivalDate: reg?.arrival_date ?? null,

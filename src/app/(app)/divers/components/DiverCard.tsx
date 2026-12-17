@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import type { DiverCard as DiverCardType } from "../data";
 import { CERT_LEVEL_LABELS } from "../constants";
+import { shortenDietary } from "@/lib/dietary";
 
 function peso(n: number): string {
   return `₱${Math.round(n).toLocaleString("en-PH")}`;
@@ -40,6 +42,8 @@ export function DiverCard({
   onAcknowledgeMedical?: () => void;
 }) {
   const disabled = card.alreadyInScheduling;
+  // Dietary badge shows a shortened text; hover (title) or a tap shows it all.
+  const [dietaryOpen, setDietaryOpen] = useState(false);
 
   return (
     <label className="flex flex-col border border-gray-200 rounded-lg p-3 gap-2 bg-white">
@@ -126,6 +130,19 @@ export function DiverCard({
           <span className="text-xs font-medium bg-orange-light text-orange px-1.5 py-0.5 rounded">
             👶 Minor
           </span>
+        )}
+        {card.dietary && (
+          <button
+            type="button"
+            title={card.dietary}
+            onClick={(e) => {
+              e.preventDefault();
+              setDietaryOpen((o) => !o);
+            }}
+            className="text-xs font-medium bg-teal-light text-teal-mid px-1.5 py-0.5 rounded text-left max-w-full break-words"
+          >
+            🍽 Dietary: {dietaryOpen ? card.dietary : shortenDietary(card.dietary)}
+          </button>
         )}
         {card.staleDive && (
           <span className="text-xs font-medium bg-orange-light text-orange px-1.5 py-0.5 rounded">
