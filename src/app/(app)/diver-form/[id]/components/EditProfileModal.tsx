@@ -6,6 +6,7 @@ import { CERT_LEVEL_OPTIONS, RELATIONSHIP_OPTIONS } from "../constants";
 import type { DiverDetail } from "../data";
 import { birthdayError, manilaTodayStr } from "@/lib/age";
 import { ManilaDateNote } from "@/components/ManilaDateNote";
+import { REFERRAL_SOURCES, REFERRAL_OTHER_MAX } from "@/lib/referralSources";
 
 export function EditProfileModal({
   diver,
@@ -27,6 +28,8 @@ export function EditProfileModal({
     whatsapp: diver.whatsapp ?? "",
     accommodation: diver.accommodation ?? "",
     foodAllergies: diver.foodAllergies ?? "",
+    referralSource: diver.referralSource ?? "",
+    referralSourceOther: diver.referralSourceOther ?? "",
     hasDiveInsurance: diver.hasDiveInsurance,
     insuranceProvider: diver.insuranceProvider ?? "",
     insurancePolicyNumber: diver.insurancePolicyNumber ?? "",
@@ -80,6 +83,11 @@ export function EditProfileModal({
           whatsapp: form.whatsapp.trim() || null,
           accommodation: form.accommodation.trim() || null,
           foodAllergies: form.foodAllergies.trim() || null,
+          referralSource: form.referralSource || null,
+          referralSourceOther:
+            form.referralSource === "other"
+              ? form.referralSourceOther.trim().slice(0, REFERRAL_OTHER_MAX) || null
+              : null,
           hasDiveInsurance: form.hasDiveInsurance,
           insuranceProvider: form.hasDiveInsurance ? form.insuranceProvider.trim() || null : null,
           insurancePolicyNumber: form.hasDiveInsurance ? form.insurancePolicyNumber.trim() || null : null,
@@ -223,14 +231,43 @@ export function EditProfileModal({
               />
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-medium text-gray-600 mb-1">Food Allergies</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Food Allergies / Dietary Restrictions
+              </label>
               <input
                 value={form.foodAllergies}
                 onChange={(e) => setForm({ ...form, foodAllergies: e.target.value })}
-                placeholder="Leave blank if none"
+                placeholder="e.g. Peanuts, vegan — leave blank if none"
                 className="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"
               />
+              <p className="mt-1 text-xs text-gray-500">Please specify.</p>
             </div>
+            <div className={form.referralSource === "other" ? "" : "col-span-2"}>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Found us via</label>
+              <select
+                value={form.referralSource}
+                onChange={(e) => setForm({ ...form, referralSource: e.target.value })}
+                className="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"
+              >
+                <option value="">—</option>
+                {REFERRAL_SOURCES.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {form.referralSource === "other" && (
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Please tell us where</label>
+                <input
+                  value={form.referralSourceOther}
+                  maxLength={REFERRAL_OTHER_MAX}
+                  onChange={(e) => setForm({ ...form, referralSourceOther: e.target.value })}
+                  className="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"
+                />
+              </div>
+            )}
           </div>
 
           <div className="border-t border-gray-200 pt-4">

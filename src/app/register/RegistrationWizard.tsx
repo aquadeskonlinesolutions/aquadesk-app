@@ -8,6 +8,7 @@ import { PhoneInput } from "@/components/PhoneInput";
 import { COUNTRY_CODES } from "@/lib/countryCodes";
 import { ageOn, manilaTodayStr } from "@/lib/age";
 import { ManilaDateNote } from "@/components/ManilaDateNote";
+import { REFERRAL_SOURCES, REFERRAL_OTHER_MAX } from "@/lib/referralSources";
 import {
   RegistrationConfig,
   CERTIFICATION_LEVELS,
@@ -83,6 +84,8 @@ type FormState = {
   lastDiveDate: string;
   nitroxCertified: boolean;
   foodAllergies: string;
+  referralSource: string;
+  referralSourceOther: string;
   hasDiveInsurance: boolean | null;
   insuranceProvider: string;
   insurancePolicyNumber: string;
@@ -124,6 +127,8 @@ const initialForm: FormState = {
   lastDiveDate: "",
   nitroxCertified: false,
   foodAllergies: "",
+  referralSource: "",
+  referralSourceOther: "",
   hasDiveInsurance: null,
   insuranceProvider: "",
   insurancePolicyNumber: "",
@@ -452,6 +457,11 @@ export function RegistrationWizard({
       emergency_contact_relationship: form.ecRelationship,
       last_dive_date: form.certLevel !== "None" ? form.lastDiveDate || null : null,
       food_allergies: form.foodAllergies.trim() || null,
+      referral_source: form.referralSource || null,
+      referral_source_other:
+        form.referralSource === "other"
+          ? form.referralSourceOther.trim().slice(0, REFERRAL_OTHER_MAX) || null
+          : null,
       has_dive_insurance: form.hasDiveInsurance,
       insurance_provider:
         form.hasDiveInsurance === true ? form.insuranceProvider.trim() || null : null,
@@ -1010,14 +1020,16 @@ export function RegistrationWizard({
               </div>
               <div>
                 <label className={labelClass}>
-                  Food Allergies <span className="text-gray-400 font-normal">(optional)</span>
+                  Food Allergies / Dietary Restrictions{" "}
+                  <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <input
                   className={inputClass}
                   value={form.foodAllergies}
                   onChange={(e) => setField("foodAllergies", e.target.value)}
-                  placeholder="e.g. Shellfish, Nuts — or leave blank if none"
+                  placeholder="e.g. Peanuts, vegan — leave blank if none"
                 />
+                <p className="mt-1 text-xs text-gray-500">Please specify.</p>
               </div>
 
               <div className="border-t border-gray-200 pt-4">
@@ -1081,6 +1093,33 @@ export function RegistrationWizard({
                       </a>
                     )}
                   </label>
+                )}
+              </div>
+
+              <div className="border-t border-gray-200 pt-4">
+                <label className={labelClass}>
+                  How did you find us? <span className="text-gray-400 font-normal">(optional)</span>
+                </label>
+                <select
+                  className={inputClass}
+                  value={form.referralSource}
+                  onChange={(e) => setField("referralSource", e.target.value)}
+                >
+                  <option value="">Select…</option>
+                  {REFERRAL_SOURCES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                {form.referralSource === "other" && (
+                  <input
+                    className={`${inputClass} mt-2`}
+                    value={form.referralSourceOther}
+                    maxLength={REFERRAL_OTHER_MAX}
+                    onChange={(e) => setField("referralSourceOther", e.target.value)}
+                    placeholder="Please tell us where"
+                  />
                 )}
               </div>
 

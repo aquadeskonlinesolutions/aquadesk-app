@@ -3,6 +3,7 @@
 import { CERT_LEVEL_LABELS } from "../constants";
 import type { DiverDetail } from "../data";
 import { ageOn } from "@/lib/age";
+import { referralLabel } from "@/lib/referralSources";
 
 function fmtDate(dateStr: string | null): string {
   if (!dateStr) return "—";
@@ -96,7 +97,8 @@ export function ProfileHeader({
         <Field label="Accommodation" value={diver.accommodation ?? ""} />
         <Field label="Arrival" value={fmtDate(diver.latestArrivalDate)} />
         <Field label="Departure" value={fmtDate(diver.latestDepartureDate)} />
-        <Field label="Food Allergies" value={diver.foodAllergies ?? "None noted"} />
+        <Field label="Food Allergies / Dietary Restrictions" value={diver.foodAllergies ?? "None noted"} />
+        <Field label="Found us via" value={referralLabel(diver.referralSource, diver.referralSourceOther) ?? "Not recorded"} />
         <Field
           label="Dive Insurance"
           value={

@@ -22,6 +22,7 @@ import { loadPaymentConfig, loadInvoiceForVisit, loadDeposits, type Deposit } fr
 import { buildInvoiceEmailHtml } from "./invoiceEmailHtml";
 import { getResendClient, RESEND_FROM_EMAIL } from "@/lib/email/resend";
 import { ageOn, birthdayError } from "@/lib/age";
+import { isReferralSource, REFERRAL_OTHER_MAX } from "@/lib/referralSources";
 
 // Same +8h-shift-then-read-UTC-fields trick already used in reports/data.ts,
 // dashboard/data.ts, and office.ts — a plain `new Date().toISOString()`
@@ -45,6 +46,9 @@ export type ProfileFormFields = {
   whatsapp: string;
   accommodation: string;
   foodAllergies: string;
+  // "" = not answered. referralSourceOther only kept when source is "other".
+  referralSource: string;
+  referralSourceOther: string;
   hasDiveInsurance: boolean | null;
   insuranceProvider: string;
   insurancePolicyNumber: string;
@@ -87,6 +91,15 @@ export async function saveDiverProfile(
     return { error: "Last dive date can't be in the future." };
   }
 
+  // "How did you find us?" — must be on the list (the database CHECK also
+  // enforces it); the typed text only applies to "Other", trimmed, max 200.
+  const referralSource = typeof fields.referralSource === "string" ? fields.referralSource.trim() : "";
+  if (referralSource && !isReferralSource(referralSource)) {
+    return { error: "Choose a valid option for how the diver found us." };
+  }
+  const referralOther =
+    referralSource === "other" ? (fields.referralSourceOther ?? "").trim().slice(0, REFERRAL_OTHER_MAX) : "";
+
   // Registration also stores two values derived from the birthday:
   // divers.age (shown on the staff crew page) and divers.is_minor (Minor
   // banner/badge). When the birthday changes here, both are recalculated
@@ -123,6 +136,8 @@ export async function saveDiverProfile(
       whatsapp: fields.whatsapp.trim() || null,
       accommodation: fields.accommodation.trim() || null,
       food_allergies: fields.foodAllergies.trim() || null,
+      referral_source: referralSource || null,
+      referral_source_other: referralOther || null,
       has_dive_insurance: fields.hasDiveInsurance,
       insurance_provider: fields.hasDiveInsurance ? fields.insuranceProvider.trim() || null : null,
       insurance_policy_number: fields.hasDiveInsurance ? fields.insurancePolicyNumber.trim() || null : null,

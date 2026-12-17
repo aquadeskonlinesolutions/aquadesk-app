@@ -49,6 +49,8 @@ export type DiverDetail = {
   emergencyContactWhatsapp: string | null;
   emergencyContactEmail: string | null;
   foodAllergies: string | null;
+  referralSource: string | null;
+  referralSourceOther: string | null;
   hasDiveInsurance: boolean | null;
   insuranceProvider: string | null;
   insurancePolicyNumber: string | null;
@@ -65,7 +67,7 @@ export async function loadDiverDetail(diverId: string, diveCenterId: string): Pr
   const { data: diver } = await supabase
     .from("divers")
     .select(
-      "id, first_name, last_name, trace_number, birthday, age, nationality, email, phone, whatsapp, certification_level, training_agency, logged_dives, last_dive_date, nitrox_certified, group_id, needs_equipment, equipment_requested, medical_acknowledged_at, medical_acknowledged_by, cert_card_url, notes, accommodation, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, emergency_contact_whatsapp, emergency_contact_email, food_allergies, has_dive_insurance, insurance_provider, insurance_policy_number, is_minor",
+      "id, first_name, last_name, trace_number, birthday, age, nationality, email, phone, whatsapp, certification_level, training_agency, logged_dives, last_dive_date, nitrox_certified, group_id, needs_equipment, equipment_requested, medical_acknowledged_at, medical_acknowledged_by, cert_card_url, notes, accommodation, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, emergency_contact_whatsapp, emergency_contact_email, food_allergies, referral_source, referral_source_other, has_dive_insurance, insurance_provider, insurance_policy_number, is_minor",
     )
     .eq("id", diverId)
     .eq("dive_center_id", diveCenterId)
@@ -117,6 +119,8 @@ export async function loadDiverDetail(diverId: string, diveCenterId: string): Pr
     emergencyContactWhatsapp: diver.emergency_contact_whatsapp,
     emergencyContactEmail: diver.emergency_contact_email,
     foodAllergies: diver.food_allergies,
+    referralSource: diver.referral_source,
+    referralSourceOther: diver.referral_source_other,
     hasDiveInsurance: diver.has_dive_insurance,
     insuranceProvider: diver.insurance_provider,
     insurancePolicyNumber: diver.insurance_policy_number,
